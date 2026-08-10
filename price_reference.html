@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selling Price Reference</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .tab-button {
+            padding: 12px 25px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-button:hover {
+            color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        button.primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+        
+        button.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button.secondary {
+            background: #f0f0f0;
+            color: #333;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        button.secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        table th {
+            background: #f5f5f5;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        table tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-edit,
+        .btn-delete {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .btn-edit {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .btn-edit:hover {
+            background: #bbdefb;
+        }
+        
+        .btn-delete {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .btn-delete:hover {
+            background: #ffcdd2;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .success-message.show {
+            display: block;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎂 Selling Price Reference</h1>
+            <p>Manage and track your cake selling prices</p>
+        </div>
+        
+        <div class="content">
+            <div class="tabs">
+                <button class="tab-button active" onclick="switchTab('add')">Add Price</button>
+                <button class="tab-button" onclick="switchTab('view')">View Prices</button>
+                <button class="tab-button" onclick="switchTab('templates')">Price Templates</button>
+            </div>
+            
+            <!-- Add Price Tab -->
+            <div id="add" class="tab-content active">
+                <h2>Add New Selling Price</h2>
+                <div class="success-message" id="successMessage">✓ Price saved successfully!</div>
+                
+                <form id="priceForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cakeName">Cake Name/Type</label>
+                            <input type="text" id="cakeName" placeholder="e.g., Chocolate Velvet, Vanilla Dream" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="cakeSize">Size/Servings</label>
+                            <input type="text" id="cakeSize" placeholder="e.g., 6 inch, 12 servings" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="costPrice">Cost Price ($)</label>
+                            <input type="number" id="costPrice" placeholder="0.00" step="0.01" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="sellingPrice">Selling Price ($)</label>
+                            <input type="number" id="sellingPrice" placeholder="0.00" step="0.01" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="margin">Profit Margin (%)</label>
+                        <input type="number" id="margin" placeholder="0.00" step="0.1" min="0" max="100" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Notes</label>
+                        <textarea id="notes" placeholder="Add any notes about this price..." rows="4"></textarea>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="button" class="primary" onclick="addPrice()">Save Price</button>
+                        <button type="reset" class="secondary">Clear Form</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- View Prices Tab -->
+            <div id="view" class="tab-content">
+                <h2>Your Selling Prices</h2>
+                <div class="table-wrapper">
+                    <table id="pricesTable">
+                        <thead>
+                            <tr>
+                                <th>Cake Name</th>
+                                <th>Size</th>
+                                <th>Cost Price</th>
+                                <th>Selling Price</th>
+                                <th>Margin %</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pricesBody">
+                            <tr class="empty-state">
+                                <td colspan="6">No prices saved yet. Add your first price to get started!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Price Templates Tab -->
+            <div id="templates" class="tab-content">
+                <h2>Price Templates</h2>
+                <p style="margin-bottom: 20px; color: #666;">Common cake pricing references to help you set your prices:</p>
+                
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Cake Type</th>
+                                <th>Size</th>
+                                <th>Suggested Cost Range</th>
+                                <th>Suggested Selling Price</th>
+                                <th>Typical Margin</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Basic Vanilla/Chocolate</td>
+                                <td>6 inch</td>
+                                <td>$8 - $12</td>
+                                <td>$25 - $35</td>
+                                <td>200-300%</td>
+                            </tr>
+                            <tr>
+                                <td>Basic Vanilla/Chocolate</td>
+                                <td>8 inch</td>
+                                <td>$12 - $16</td>
+                                <td>$35 - $50</td>
+                                <td>200-300%</td>
+                            </tr>
+                            <tr>
+                                <td>Basic Vanilla/Chocolate</td>
+                                <td>10 inch</td>
+                                <td>$18 - $24</td>
+                                <td>$50 - $75</td>
+                                <td>200-300%</td>
+                            </tr>
+                            <tr>
+                                <td>Custom/Specialty</td>
+                                <td>6 inch</td>
+                                <td>$12 - $18</td>
+                                <td>$40 - $60</td>
+                                <td>200-300%</td>
+                            </tr>
+                            <tr>
+                                <td>Custom/Specialty</td>
+                                <td>8 inch</td>
+                                <td>$16 - $24</td>
+                                <td>$60 - $90</td>
+                                <td>200-300%</td>
+                            </tr>
+                            <tr>
+                                <td>Custom/Specialty</td>
+                                <td>10 inch</td>
+                                <td>$24 - $35</td>
+                                <td>$85 - $130</td>
+                                <td>200-300%</td>
+                            </tr>
+                            <tr>
+                                <td>Tiered Wedding Cakes</td>
+                                <td>Per serving</td>
+                                <td>$2 - $4</td>
+                                <td>$8 - $15</td>
+                                <td>200-300%</td>
+                            </tr>
+                            <tr>
+                                <td>Cupcakes</td>
+                                <td>Per piece</td>
+                                <td>$0.75 - $1.25</td>
+                                <td>$3 - $5</td>
+                                <td>200-300%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 20px; background: #f5f5f5; border-radius: 5px;">
+                    <h3>Pricing Tips:</h3>
+                    <ul style="margin-left: 20px; color: #666; line-height: 1.8;">
+                        <li><strong>Standard Markup:</strong> Most bakers use a 200-300% markup (3-4x the cost)</li>
+                        <li><strong>Specialty Items:</strong> Custom cakes should command premium prices</li>
+                        <li><strong>Market Research:</strong> Check local competitors to stay competitive</li>
+                        <li><strong>Materials + Labor:</strong> Include all ingredient costs + your time</li>
+                        <li><strong>Season Adjustments:</strong> Holiday orders may allow higher markups</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Load prices from localStorage
+        function loadPrices() {
+            const prices = JSON.parse(localStorage.getItem('cakePrices') || '[]');
+            displayPrices(prices);
+        }
+        
+        // Display prices in table
+        function displayPrices(prices) {
+            const tbody = document.getElementById('pricesBody');
+            
+            if (prices.length === 0) {
+                tbody.innerHTML = '<tr class="empty-state"><td colspan="6">No prices saved yet. Add your first price to get started!</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = prices.map((price, index) => `
+                <tr>
+                    <td>${price.cakeName}</td>
+                    <td>${price.cakeSize}</td>
+                    <td>$${parseFloat(price.costPrice).toFixed(2)}</td>
+                    <td>$${parseFloat(price.sellingPrice).toFixed(2)}</td>
+                    <td>${price.margin.toFixed(1)}%</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn-edit" onclick="editPrice(${index})">Edit</button>
+                            <button class="btn-delete" onclick="deletePrice(${index})">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // Add new price
+        function addPrice() {
+            const cakeName = document.getElementById('cakeName').value;
+            const cakeSize = document.getElementById('cakeSize').value;
+            const costPrice = parseFloat(document.getElementById('costPrice').value);
+            const sellingPrice = parseFloat(document.getElementById('sellingPrice').value);
+            const notes = document.getElementById('notes').value;
+            
+            if (!cakeName || !cakeSize || !costPrice || !sellingPrice) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            const margin = ((sellingPrice - costPrice) / costPrice) * 100;
+            
+            const prices = JSON.parse(localStorage.getItem('cakePrices') || '[]');
+            prices.push({
+                cakeName,
+                cakeSize,
+                costPrice,
+                sellingPrice,
+                margin,
+                notes,
+                dateAdded: new Date().toLocaleDateString()
+            });
+            
+            localStorage.setItem('cakePrices', JSON.stringify(prices));
+            
+            document.getElementById('priceForm').reset();
+            document.getElementById('margin').value = '';
+            
+            showSuccessMessage();
+            
+            setTimeout(() => {
+                switchTab('view');
+                loadPrices();
+            }, 1000);
+        }
+        
+        // Delete price
+        function deletePrice(index) {
+            if (confirm('Are you sure you want to delete this price?')) {
+                const prices = JSON.parse(localStorage.getItem('cakePrices') || '[]');
+                prices.splice(index, 1);
+                localStorage.setItem('cakePrices', JSON.stringify(prices));
+                loadPrices();
+            }
+        }
+        
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Calculate margin on input
+        document.getElementById('costPrice')?.addEventListener('input', calculateMargin);
+        document.getElementById('sellingPrice')?.addEventListener('input', calculateMargin);
+        
+        function calculateMargin() {
+            const costPrice = parseFloat(document.getElementById('costPrice').value) || 0;
+            const sellingPrice = parseFloat(document.getElementById('sellingPrice').value) || 0;
+            
+            if (costPrice > 0) {
+                const margin = ((sellingPrice - costPrice) / costPrice) * 100;
+                document.getElementById('margin').value = margin.toFixed(1);
+            }
+        }
+        
+        // Show success message
+        function showSuccessMessage() {
+            const msg = document.getElementById('successMessage');
+            msg.classList.add('show');
+            setTimeout(() => {
+                msg.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Initialize on load
+        window.addEventListener('load', loadPrices);
+    </script>
+</body>
+</html>
